@@ -404,26 +404,45 @@ function showPanel(id, button) {
 // FURNITURE
 
 
-function addItem(emoji, x = "40%", y = "40%") {
+function addItem(emoji, x = null, y = null) {
 
   const sizes = {
-    "🛏️": [120, 85],
-    "🪞": [65, 90],
-    "🪑": [65, 75],
-    "🧸": [75, 75],
-    "🕯️": [40, 55],
-    "🦇": [65, 50]
+    "🛏️": 64,
+    "🪞": 48,
+    "🪑": 42,
+    "🧸": 46,
+    "🕯️": 28,
+    "🦇": 38
   };
 
-  const [width, height] = sizes[emoji] || [65, 65];
+  const size = sizes[emoji] || 42;
+
+  const positions = [
+    ["8%", "55%"],
+    ["28%", "55%"],
+    ["48%", "55%"],
+    ["68%", "55%"],
+    ["18%", "20%"],
+    ["58%", "20%"],
+    ["80%", "35%"]
+  ];
+
+  const count = room.querySelectorAll(".furniture").length;
+
+  if (x === null || y === null) {
+    const position = positions[count % positions.length];
+    x = position[0];
+    y = position[1];
+  }
 
   const item = document.createElement("div");
 
   item.className = "furniture";
   item.textContent = emoji;
 
-  item.style.width = width + "px";
-  item.style.height = height + "px";
+  item.style.fontSize = size + "px";
+  item.style.width = (size + 12) + "px";
+  item.style.height = (size + 12) + "px";
   item.style.left = x;
   item.style.top = y;
 
