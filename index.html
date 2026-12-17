@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Room Studio ♡</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: #19131d;
+  color: #f7dce9;
+}
+
+header {
+  text-align: center;
+  padding: 25px 10px;
+  background: #302333;
+  border-bottom: 2px solid #c58ba8;
+}
+
+header h1 {
+  font-size: 30px;
+  margin: 5px;
+}
+
+header p {
+  color: #d6a9c0;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 15px;
+  background: #241c29;
+}
+
+button, select {
+  font-family: Georgia, serif;
+  border: 1px solid #c58ba8;
+  border-radius: 10px;
+  background: #51364e;
+  color: #ffe7f0;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #80536e;
+}
+
+nav button.active {
+  background: #c58ba8;
+  color: #241c29;
+}
+
+main {
+  max-width: 950px;
+  margin: auto;
+  padding: 18px;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+}
+
+h2, h3 {
+  color: #f4c4d9;
+}
+
+.card {
+  background: #302333;
+  border: 1px solid #80536e;
+  border-radius: 14px;
+  padding: 17px;
+  margin: 12px 0;
+}
+
+#room {
+  height: 420px;
+  position: relative;
+  overflow: hidden;
+  border: 5px solid #c58ba8;
+  border-radius: 15px;
+  background-color: #ead3df;
+  background-image:
+    radial-gradient(#b77d9d 1px, transparent 1px);
+  background-size: 20px 20px;
+  touch-action: none;
+}
+
+#floor {
+  position: absolute;
+  bottom: 0;
+  height: 25%;
+  width: 100%;
+  background: #392b38;
+  border-top: 5px solid #c58ba8;
+  pointer-events: none;
+}
+
+.furniture {
+  position: absolute;
+  font-size: 46px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  z-index: 2;
+}
+
+.furniture:active {
+  cursor: grabbing;
+}
+
+.inventory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.inventory button {
+  min-width: 90px;
+}
+
+#character {
+  font-size: 100px;
+  padding: 25px;
+  background: #241c29;
+  border: 2px solid #c58ba8;
+  border-radius: 15px;
+  margin: 15px auto;
+  width: 180px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 12px;
+}
+
+.shop-item {
+  background: #241c29;
+  border: 1px solid #80536e;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.shop-item .emoji {
+  font-size: 40px;
+}
+
+select {
+  margin: 6px;
+}
+
+.small {
+  color: #cba3b7;
+  font-size: 13px;
+}
+
+#message {
+  color: #f4c4d9;
+  text-align: center;
+}
+
+@media(max-width: 500px) {
+  #room {
+    height: 340px;
+  }
+
+  header h1 {
+    font-size: 23px;
+  }
+
+  .furniture {
+    font-size: 38px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>♡ Dream Room Studio ♡</h1>
+  <p>A little gothic dollhouse for your imagination.</p>
+  <p>🖤 <span id="coins">100</span> coins 🖤</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showPanel('decorate',this)">♡ Room</button>
+  <button onclick="showPanel('wallpaper',this)">Wallpaper</button>
+  <button onclick="showPanel('shop',this)">Shop</button>
+  <button onclick="showPanel('dressup',this)">Dress-up</button>
+  <button onclick="showPanel('music',this)">Music</button>
+</nav>
+
+<main>
+
+<!-- ROOM -->
+
+<section id="decorate" class="panel active">
+  <h2>♡ Your little bedroom ♡</h2>
+
+  <div id="room">
+    <div id="floor"></div>
+  </div>
+
+  <div class="card">
+    <h3>Furniture collection</h3>
+    <p class="small">Choose furniture and drag it around your room!</p>
+
+    <div class="inventory">
+      <button onclick="addItem('🛏️')">🛏️ Bed</button>
+      <button onclick="addItem('🪞')">🪞 Mirror</button>
+      <button onclick="addItem('🪑')">🪑 Chair</button>
+      <button onclick="addItem('🧸')">🧸 Plushie</button>
+      <button onclick="addItem('🕯️')">🕯️ Candle</button>
+      <button onclick="addItem('🦇')">🦇 Bat</button>
+    </div>
+
+    <p class="small">Tap a furniture item and press Delete to remove it.</p>
+    <button onclick="deleteSelected()">Delete selected furniture</button>
+    <button onclick="saveRoom()">♡ Save room</button>
+    <button onclick="loadRoom()">Load room</button>
+  </div>
+
+  <p id="message">Welcome to your little dollhouse! ♡</p>
+</section>
+
+<!-- WALLPAPER -->
+
+<section id="wallpaper" class="panel">
+  <h2>♡ Wallpaper & Flooring ♡</h2>
+
+  <div class="card">
+    <h3>Choose your wallpaper</h3>
+
+    <button onclick="wall('#ead3df','dots')">Pink lace ♡</button>
+    <button onclick="wall('#302333','stars')">Midnight stars ✦</button>
+    <button onclick="wall('#d6c2dd','dots')">Lavender dreams</button>
+    <button onclick="wall('#24202c','plain')">Dark velvet</button>
+    <button onclick="wall('#f0dbe4','plain')">Rose cream</button>
+  </div>
+
+  <div class="card">
+    <h3>Choose your flooring</h3>
+
+    <button onclick="changeFloor('#392b38')">Dark wood</button>
+    <button onclick="changeFloor('#9b647e')">Rose wood</button>
+    <button onclick="changeFloor('#c6a5ba')">Pink carpet</button>
+    <button onclick="changeFloor('#51415e')">Purple carpet</button>
+  </div>
+</section>
+
+<!-- SHOP -->
+
+<section id="shop" class="panel">
+  <h2>♡ The little furniture shop ♡</h2>
+  <p>Spend your coins on adorable decorations!</p>
+
+  <div class="shop-grid">
+
+    <div class="shop-item">
+      <div class="emoji">🛏️</div>
+      <h3>Princess bed</h3>
+      <p>30 coins</p>
+      <button onclick="buy('🛏️',30)">Purchase</button>
+    </div>
+
+    <div class="shop-item">
+      <div class="emoji">🦇</div>
+      <h3>Bat plushie</h3>
+      <p>10 coins</p>
+      <button onclick="buy('🦇',10)">Purchase</button>
+    </div>
+
+    <div class="shop-item">
+      <div class="emoji">🕯️</div>
+      <h3>Gothic candle</h3>
+      <p>15 coins</p>
+      <button onclick="buy('🕯️',15)">Purchase</button>
+    </div>
+
+    <div class="shop-item">
+      <div class="emoji">🌹</div>
+      <h3>Black rose</h3>
+      <p>20 coins</p>
+      <button onclick="buy('🥀',20)">Purchase</button>
+    </div>
+
+    <div class="shop-item">
+      <div class="emoji">🪞</div>
+      <h3>Antique mirror</h3>
+      <p>25 coins</p>
+      <button onclick="buy('🪞',25)">Purchase</button>
+    </div>
+
+    <div class="shop-item">
+      <div class="emoji">🎀</div>
+      <h3>Pink ribbon decor</h3>
+      <p>10 coins</p>
+      <button onclick="buy('🎀',10)">Purchase</button>
+    </div>
+
+  </div>
+  <p id="shopMessage"></p>
+</section>
+
+<!-- DRESS UP -->
+
+<section id="dressup" class="panel">
+  <h2>♡ Gothic Lolita Dress-up ♡</h2>
+  <p>Choose a look for your little doll!</p>
+
+  <div id="character">👧🏻</div>
+
+  <div class="card">
+    <h3>Hair</h3>
+    <select id="hair" onchange="updateCharacter()">
+      <option value="👧🏻">Blonde</option>
+      <option value="👩🏻">Brown</option>
+      <option value="👩🏻‍🦰">Red</option>
+      <option value="👩🏻‍🦳">Silver</option>
+      <option value="👩🏻">Dark</option>
+    </select>
+
+    <h3>Outfit</h3>
+    <select id="outfit" onchange="updateCharacter()">
+      <option value="🎀">Pink Lolita</option>
+      <option value="🖤">Black Gothic</option>
+      <option value="🌹">Rose Princess</option>
+      <option value="🦇">Vampire</option>
+    </select>
+
+    <h3>Accessories</h3>
+    <select id="accessory" onchange="updateCharacter()">
+      <option value="🎀">Ribbon</option>
+      <option value="🦇">Bat</option>
+      <option value="🌹">Rose</option>
+      <option value="🖤">Dark heart</option>
+      <option value="💗">Pink heart</option>
+    </select>
+  </div>
+</section>
+
+<!-- MUSIC -->
+
+<section id="music" class="panel">
+  <h2>♡ Midnight Music Room ♡</h2>
+
+  <div class="card">
+    <p>Listen to a little original dreamy melody while decorating.</p>
+    <button onclick="toggleMusic()" id="musicButton">♡ Play music</button>
+    <p class="small">Soft synthesized music made for your dollhouse.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+let coins = 100;
+let selectedItem = null;
+let audioContext = null;
+let musicPlaying = false;
+let musicTimer = null;
+let noteIndex = 0;
+
+const room = document.getElementById("room");
+const floor = document.getElementById("floor");
+
+// NAVIGATION
+
+function showPanel(id, button) {
+  document.querySelectorAll(".panel").forEach(p => {
+    p.classList.remove("active");
+  });
+
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+  button.classList.add("active");
+}
+
+// FURNITURE
+
+function addItem(emoji, x = "40%", y = "40%") {
+  const item = document.createElement("div");
+
+  item.className = "furniture";
+  item.textContent = emoji;
+  item.style.left = x;
+  item.style.top = y;
+
+  item.addEventListener("pointerdown", function(e) {
+    e.preventDefault();
+
+    selectedItem = item;
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const originalX = item.offsetLeft;
+    const originalY = item.offsetTop;
+
+    item.setPointerCapture(e.pointerId);
+
+    function move(ev) {
+      if (!item.hasPointerCapture(ev.pointerId)) return;
+
+      let x = originalX + ev.clientX - startX;
+      let y = originalY + ev.clientY - startY;
+
+      x = Math.max(0, Math.min(x, room.clientWidth - item.offsetWidth));
+      y = Math.max(0, Math.min(y, room.clientHeight - item.offsetHeight));
+
+      item.style.left = x + "px";
+      item.style.top = y + "px";
+    }
+
+    item.addEventListener("pointermove", move);
+
+    item.addEventListener("pointerup", function stop() {
+      item.removeEventListener("pointermove", move);
+      item.removeEventListener("pointerup", stop);
+    });
+  });
+
+  room.appendChild(item);
+}
+
+function deleteSelected() {
+  if (selectedItem) {
+    selectedItem.remove();
+    selectedItem = null;
+  }
+}
+
+// WALLPAPER
+
+function wall(color, pattern) {
+  room.style.backgroundColor = color;
+
+  if (pattern === "dots") {
+    room.style.backgroundImage =
+      "radial-gradient(#c58ba8 1px, transparent 1px)";
+  } else if (pattern === "stars") {
+    room.style.backgroundImage =
+      "radial-gradient(#c58ba8 1px, transparent 1px), radial-gradient(#fff 1px, transparent 1px)";
+  } else {
+    room.style.backgroundImage = "none";
+  }
+
+  room.style.backgroundSize = "20px 20px";
+}
+
+function changeFloor(color) {
+  floor.style.backgroundColor = color;
+}
+
+// SHOP
+
+function updateCoins() {
+  document.getElementById("coins").textContent = coins;
+}
+
+function buy(emoji, price) {
+  if (coins < price) {
+    document.getElementById("shopMessage").textContent =
+      "You need more coins! ♡";
+    return;
+  }
+
+  coins -= price;
+  updateCoins();
+
+  addItem(emoji);
+
+  document.getElementById("shopMessage").textContent =
+    "Thank you for shopping! Your item is in your room. 🎀";
+}
+
+// DRESS UP
+
+function updateCharacter() {
+  const hair = document.getElementById("hair").value;
+  const outfit = document.getElementById("outfit").value;
+  const accessory = document.getElementById("accessory").value;
+
+  document.getElementById("character").textContent =
+    hair + outfit + accessory;
+}
+
+// SAVE AND LOAD
+
+function saveRoom() {
+  const items = [...document.querySelectorAll(".furniture")].map(item => ({
+    emoji: item.textContent,
+    left: item.style.left,
+    top: item.style.top
+  }));
+
+  const design = {
+    items: items,
+    wall: room.style.backgroundColor,
+    floor: floor.style.backgroundColor,
+    coins: coins,
+    wallpaper: room.style.backgroundImage
+  };
+
+  localStorage.setItem("dreamRoom", JSON.stringify(design));
+
+  document.getElementById("message").textContent =
+    "Your room has been saved! ♡";
+}
+
+function loadRoom() {
+  const saved = localStorage.getItem("dreamRoom");
+
+  if (!saved) {
+    document.getElementById("message").textContent =
+      "You haven't saved a room yet!";
+    return;
+  }
+
+  const design = JSON.parse(saved);
+
+  document.querySelectorAll(".furniture").forEach(item => item.remove());
+
+  room.style.backgroundColor = design.wall;
+  room.style.backgroundImage = design.wallpaper || "none";
+  floor.style.backgroundColor = design.floor;
+
+  coins = design.coins;
+  updateCoins();
+
+  design.items.forEach(item => {
+    addItem(item.emoji, item.left, item.top);
+  });
+
+  document.getElementById("message").textContent =
+    "Your room is back! ♡";
+}
+
+// ORIGINAL BACKGROUND MUSIC
+
+function toggleMusic() {
+  if (musicPlaying) {
+    clearInterval(musicTimer);
+    musicPlaying = false;
+
+    document.getElementById("musicButton").textContent =
+      "♡ Play music";
+
+    return;
+  }
+
+  const Audio = window.AudioContext || window.webkitAudioContext;
+
+  if (!Audio) {
+    alert("Your browser does not support background music.");
+    return;
+  }
+
+  if (!audioContext) {
+    audioContext = new Audio();
+  }
+
+  audioContext.resume();
+
+  const notes = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
+
+  function playNote() {
+    const oscillator = audioContext.createOscillator();
+    const volume = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = notes[noteIndex % notes.length];
+
+    volume.gain.setValueAtTime(0.035, audioContext.currentTime);
+    volume.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + 1.2
+    );
+
+    oscillator.connect(volume);
+    volume.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 1.2);
+
+    noteIndex++;
+  }
+
+  playNote();
+
+  musicTimer = setInterval(playNote, 850);
+  musicPlaying = true;
+
+  document.getElementById("musicButton").textContent =
+    "♡ Pause music";
+}
+</script>
+
+</body>
+</html>
