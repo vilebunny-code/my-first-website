@@ -1,0 +1,1850 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dream Room Studio</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap");
+    /* Change the main colors here */
+    :root {
+      --ink: #331f36;
+      --pink: #ff72aa;
+      --paper: #fff9fc;
+      --border: 2px solid var(--ink);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      width: min(95%, 1330px);
+      color: var(--ink);
+      background:
+        radial-gradient(#f7bdd4 1px, transparent 1.6px) 0 0/19px 19px,
+        #ffeaf3;
+      font:
+        800 16px Nunito,
+        sans-serif;
+    }
+    header,
+    footer,
+    nav,
+    .row,
+    button,
+    .coins,
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    header {
+      padding: 24px 0;
+    }
+    h1,
+    h2 {
+      font-family: Fredoka, system-ui;
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(24px, 3vw, 44px);
+      letter-spacing: -1px;
+      text-shadow: 0 3px white;
+    }
+    h1 span {
+      color: #ef468c;
+    }
+    #logo {
+      width: 70px;
+    }
+    button,
+    .coins {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+      justify-content: center;
+      border: var(--border);
+      background: var(--paper);
+      padding: 10px 17px;
+      border-radius: 14px;
+      box-shadow: 0 3px var(--ink);
+    }
+    .coins {
+      cursor: default;
+      margin-left: auto;
+      border-radius: 40px;
+      background: #fff3d4;
+    }
+    .coins b,
+    .price b {
+      color: #a95c13;
+      background: #ffcf53;
+      border: 2px solid #b47220;
+      border-radius: 50%;
+      width: 23px;
+      height: 23px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    button:hover {
+      background: #ffdaea;
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: translateY(2px);
+    }
+    .hot,
+    button.active {
+      background: var(--pink);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .icon {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 22px;
+      margin-bottom: 32px;
+    }
+    section,
+    aside {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow:
+        0 5px var(--ink),
+        0 12px 20px #59204219;
+    }
+    section {
+      align-self: start;
+    }
+    #room {
+      position: relative;
+      aspect-ratio: 800/530;
+      overflow: hidden;
+      isolation: isolate;
+      user-select: none;
+    }
+    #wall {
+      height: 69%;
+      background-size:
+        54px 72px,
+        54px 100%;
+    }
+    #floor {
+      height: 31%;
+      border-top: 15px ridge #66415c;
+      background:
+        repeating-linear-gradient(
+          92deg,
+          transparent 0 132px,
+          #32182d44 134px 136px
+        ),
+        repeating-linear-gradient(transparent 0 30px, #32182d66 31px 33px),
+        var(--wood);
+    }
+    #trim {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4%;
+      background: radial-gradient(
+          circle at 50% 0,
+          var(--ink) 66%,
+          transparent 69%
+        )
+        0 0/26px 18px repeat-x;
+      border-top: 7px solid var(--ink);
+    }
+    .piece {
+      position: absolute;
+      cursor: grab;
+      touch-action: none;
+      filter: drop-shadow(0 5px 1px #37082a33);
+    }
+    .piece.selected {
+      outline: 2px dashed white;
+      box-shadow: 0 0 0 3px #fa498e;
+      border-radius: 10px;
+      cursor: grabbing;
+    }
+    footer {
+      padding: 15px;
+      border-top: var(--border);
+      font-size: 14px;
+    }
+    footer button {
+      padding: 8px 12px;
+    }
+    footer span {
+      margin-right: auto;
+    }
+    aside {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    nav {
+      background: var(--ink);
+      gap: 4px;
+      padding: 7px 6px 0;
+    }
+    nav button {
+      flex: 1;
+      flex-direction: column;
+      gap: 4px;
+      color: white;
+      background: none;
+      border: 0;
+      border-radius: 13px 13px 0 0;
+      font-size: 14px;
+      padding: 12px 2px;
+      box-shadow: none;
+    }
+    nav button:hover,
+    nav button.active {
+      color: var(--ink);
+    }
+    nav .icon {
+      width: 26px;
+      height: 26px;
+    }
+    #panel {
+      flex: 1;
+      position: relative;
+    }
+    #inside {
+      position: absolute;
+      inset: 0;
+      padding: 17px;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #ef9cbe transparent;
+    }
+    h2 {
+      font-size: 25px;
+      margin-bottom: 12px;
+    }
+    h2:after {
+      content: "";
+      flex: auto;
+      border-top: 2px dashed #efabcd;
+    }
+    .row {
+      justify-content: center;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .row button {
+      padding: 7px 10px;
+      font-size: 14px;
+      flex: auto;
+      box-shadow: none;
+    }
+    .filters {
+      gap: 3px;
+      background: #f9e1ed;
+      border-radius: 13px;
+      padding: 4px;
+    }
+    .filters button {
+      background: none;
+      border: 0;
+      padding: 7px 3px;
+    }
+    .filters .active {
+      background: var(--ink);
+      color: white;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .card {
+      padding: 8px 2px;
+      flex-direction: column;
+      font-size: 13px;
+      line-height: 1.1;
+      gap: 7px;
+      border: 1.5px solid #edb4ce;
+      box-shadow: 0 2px #f3cada;
+      background: linear-gradient(white, #ffedf6);
+    }
+    .card:hover,
+    .card.active {
+      border-color: #fb5299;
+      background: #ffe0f0;
+    }
+    .card svg,
+    .sample {
+      height: clamp(58px, 5.7vw, 83px);
+      width: 92%;
+      border-radius: 9px;
+    }
+    .price {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #portrait {
+      height: 190px;
+      background: #ffe4f1;
+      border-radius: 20px;
+      padding: 8px;
+    }
+    .track {
+      width: 100%;
+      justify-content: flex-start;
+      margin: 9px 0;
+      box-shadow: none;
+      font-size: 15px;
+    }
+    input {
+      accent-color: #de3478;
+      flex: 1;
+    }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: white;
+      border-radius: 15px;
+      padding: 12px 20px;
+      text-align: center;
+      pointer-events: none;
+    }
+    @media (max-width: 1000px) {
+      main {
+        grid-template-columns: 1.8fr 1fr;
+        gap: 12px;
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      footer span {
+        font-size: 0;
+      }
+      footer {
+        gap: 5px;
+        padding: 10px;
+      }
+      footer button {
+        padding: 8px;
+      }
+    }
+    @media (max-width: 780px) {
+      body {
+        max-width: 620px;
+      }
+      main {
+        display: block;
+      }
+      aside {
+        margin-top: 18px;
+      }
+      #inside {
+        position: static;
+      }
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      header {
+        flex-wrap: wrap;
+        padding: 12px 0;
+      }
+      h1 {
+        width: calc(100% - 60px);
+        font-size: 7vw;
+      }
+      #logo {
+        width: 48px;
+      }
+      .coins {
+        margin: 0 auto 0 0;
+      }
+      button,
+      .coins {
+        padding: 7px 12px;
+        font-size: 14px;
+      }
+      footer button {
+        flex: 1;
+        font-size: 12px;
+        gap: 4px;
+      }
+      footer span {
+        display: none;
+      }
+      #floor {
+        border-width: 7px;
+      }
+      .card svg {
+        height: 74px;
+      }
+    }
+
+    /* After-dark theme */
+    :root {
+      --ink: #1b1522;
+      --pink: #ff7996;
+      --paper: #fff4f1;
+    }
+    body {
+      background:
+        repeating-linear-gradient(45deg, #ffffff04 0 2px, transparent 2px 12px),
+        radial-gradient(ellipse at top, #512036, #160f1a 80%);
+      min-height: 100vh;
+    }
+    header h1,
+    h2 {
+      font-family: Georgia, serif;
+      font-weight: 900;
+    }
+    header h1 {
+      color: #fff1de;
+      text-shadow: 0 3px #130c16;
+    }
+    header h1 span {
+      color: #ff819b;
+      font-style: italic;
+    }
+    section,
+    aside {
+      box-shadow:
+        0 0 0 1px #ad6574,
+        0 6px 18px #08030a99;
+      border-radius: 15px;
+    }
+    #lights {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 13.58%;
+      pointer-events: none;
+      z-index: 2;
+      filter: drop-shadow(0 0 5px #ffa332);
+    }
+    #wall {
+      box-shadow: inset 0 -25px 45px #1e05184f;
+    }
+    #floor {
+      border-color: #372336;
+    }
+    #room {
+      background: #341329;
+    }
+    #portrait {
+      background: radial-gradient(#ffe0cc, #b55475);
+      height: 213px;
+    }
+    .presets button {
+      flex: 1 0 40%;
+    }
+    .card {
+      background: linear-gradient(#fff9f5, #f4d7dc);
+      border-color: #daa8b1;
+      box-shadow: 0 2px #d8a3b0;
+    }
+    button {
+      border-radius: 10px;
+    }
+    nav button {
+      border-radius: 10px 10px 0 0;
+    }
+    #logo {
+      filter: drop-shadow(0 0 2px #ffd6cf);
+    }
+    #portrait {
+      height: 300px;
+      background: radial-gradient(#fff4de, #df9caa);
+      border: 1px solid #bb7186;
+    }
+    .row i {
+      width: 14px;
+      height: 14px;
+      border: 1px solid #251425;
+      border-radius: 50%;
+    }
+    @media (min-width: 781px) {
+      #inside:has(#portrait) {
+        padding-top: 0;
+      }
+      #inside:has(#portrait) h2 {
+        margin-top: 12px;
+      }
+      #portrait {
+        height: clamp(154px, 20vw, 300px);
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+    }
+    @media (max-width: 1000px) and (min-width: 781px) {
+      #portrait {
+        position: static;
+      }
+    }
+  </style>
+  <body>
+    <header>
+      <div id="logo"></div>
+      <h1>Dream Room <span>Studio</span></h1>
+      <div class="coins" title="Coins">
+        <b>★</b><strong id="balance"></strong>
+      </div>
+      <button onclick="loadRoom()">
+        <svg
+          class="icon"
+          aria-label="folder-open"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"
+        >
+          <path
+            d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"
+          />
+        </svg>
+        Load</button
+      ><button class="hot" onclick="saveRoom()">
+        <svg
+          class="icon"
+          aria-label="save"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"
+        >
+          <path
+            d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"
+          />
+          <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+          <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+        </svg>
+        Save
+      </button>
+    </header>
+    <main>
+      <section>
+        <div id="room">
+          <div id="wall"></div>
+          <div id="floor"></div>
+          <div id="lights"></div>
+          <div id="trim"></div>
+        </div>
+        <footer>
+          <svg
+            class="icon"
+            aria-label="move"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          >
+            <path d="M12 2v20" />
+            <path d="m15 19-3 3-3-3" />
+            <path d="m19 9 3 3-3 3" />
+            <path d="M2 12h20" />
+            <path d="m5 9-3 3 3 3" />
+            <path d="m9 5 3-3 3 3" />
+          </svg>
+          <span>Drag items to decorate</span
+          ><button onclick="edit('flip')">
+            <svg
+              class="icon"
+              aria-label="arrow-left-right"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path d="M8 3 4 7l4 4" />
+              <path d="M4 7h16" />
+              <path d="m16 21 4-4-4-4" />
+              <path d="M20 17H4" />
+            </svg>
+            Flip</button
+          ><button onclick="edit('front')">
+            <svg
+              class="icon"
+              aria-label="layers"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path
+                d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+              />
+              <path
+                d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+              />
+              <path
+                d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+              />
+            </svg>
+            Front</button
+          ><button onclick="edit('delete')">
+            <svg
+              class="icon"
+              aria-label="trash"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M3 6h18" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            Delete
+          </button>
+        </footer>
+      </section>
+      <aside>
+        <nav></nav>
+        <div id="panel"><div id="inside"></div></div>
+      </aside>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      // Drawing helpers. Each item uses its own small drawing grid.
+      const ink = "#171421",
+        ebony = "#44334b",
+        pink = "#dc2453",
+        light = "#ff90ac",
+        white = "#fff5f5",
+        gold = "#ffe092";
+      const path = (d, c = "none") => `<path d="${d}" fill="${c}"/>`;
+      const oval = (x, y, a, b, c) =>
+        `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`;
+      const box = (x, y, w, h, c, r = 3) =>
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+      const at = (x, y, s, art) =>
+        `<g transform="translate(${x} ${y}) scale(${s})">${art}</g>`;
+      const repeat = (n, draw) =>
+        Array.from({ length: n }, (_, i) => draw(i)).join("");
+      const pair = (draw) => repeat(2, (i) => draw(i ? 1 : -1));
+      function heart(x, y, s, color = pink) {
+        return at(
+          x,
+          y,
+          s,
+          path("M0 9C-22 -4 -7 -15 0 -6C7 -15 22 -4 0 9Z", color),
+        );
+      }
+      function bow(x, y, s, c = pink) {
+        return at(
+          x,
+          y,
+          s,
+          path("M0 0L-8 18L-12 13L-19 14L-8 -3H8L19 14L12 13L8 18Z", c) +
+            path("M0 0Q-24 -24 -20 -3Q-25 17 0 4Q25 17 20 -3Q24 -24 0 0Z", c) +
+            path("M-12 -2L12 2") +
+            box(-5, -5, 10, 11, c, 4),
+        );
+      }
+      function lace(x, y, n, c = white) {
+        return repeat(
+          n,
+          (i) =>
+            oval(x + i * 12, y, 7, 7, c) + oval(x + i * 12, y + 2, 1, 1, light),
+        );
+      }
+      function bunny(x, y, s, c = white) {
+        return at(
+          x,
+          y,
+          s,
+          pair(
+            (d) => oval(d * 9, -19, 6, 16, c) + oval(d * 9, -19, 2, 10, light),
+          ) +
+            oval(0, 0, 21, 16, c) +
+            pair(
+              (d) => oval(d * 9, 0, 2, 3, ink) + oval(d * 14, 5, 2, 1, pink),
+            ) +
+            path("M-4 5Q-2 8 0 5Q2 8 4 5") +
+            bow(14, -12, 0.5),
+        );
+      }
+      const mirror = "#c9bcdf";
+      const shine = path("M-22 1L0 -21M-19 10L6 -15M4 17L19 2").replace(
+        "path",
+        'path stroke="white" stroke-width="5"',
+      );
+      // Furniture art
+      const bed =
+        pair(
+          (d) =>
+            box(125 + d * 107 - 5, 26, 10, 190, ebony) +
+            oval(125 + d * 107, 20, 8, 10, pink),
+        ) +
+        path(
+          "M21 186V119Q65 123 82 96Q125 61 168 96Q185 123 229 119V186Z",
+          ink,
+        ) +
+        path(
+          "M29 181V126Q67 130 89 103Q125 74 161 103Q183 130 221 126V181Z",
+          pink,
+        ) +
+        heart(125, 107, 0.85, white) +
+        pair(
+          (d) =>
+            box(125 + d * 44 - 40, 124, 80, 43, white, 14) +
+            box(125 + d * 44 - 34, 129, 68, 33, light, 11) +
+            bow(125 + d * 44, 143, 0.62),
+        ) +
+        box(9, 162, 232, 49, ink, 9) +
+        lace(11, 194, 20) +
+        box(3, 155, 244, 38, pink, 13) +
+        box(7, 153, 236, 20, light, 10) +
+        repeat(5, (i) => heart(45 + i * 40, 181, 0.65, ebony)) +
+        pair(
+          (d) =>
+            `<g transform="translate(125 0) scale(${d} 1)">` +
+            path("M0 25H112V161Q91 172 75 153L93 97Q39 93 0 25Z", pink) +
+            path("M15 32Q58 93 96 88L87 149M48 32Q69 73 97 79L104 151") +
+            bow(95, 96, 0.96, ebony) +
+            "</g>",
+        ) +
+        lace(17, 45, 19) +
+        path(
+          "M8 21Q85 22 125 6Q165 22 242 21V41Q181 69 125 33Q69 69 8 41Z",
+          ink,
+        ) +
+        pair((d) => heart(125 + d * 72, 36, 0.8, light)) +
+        bow(125, 24, 1.24);
+      const wardrobe =
+        box(8, 34, 144, 190, ink, 9) +
+        path("M3 39V26Q35 33 55 12Q80 -7 105 12Q125 33 157 26V39Z", ebony) +
+        bow(80, 21, 1) +
+        pair((d) =>
+          at(
+            80 + d * 33,
+            0,
+            1,
+            box(-31, 46, 62, 136, ebony, 6) +
+              box(-24, 55, 48, 116, ink, 22) +
+              path("M-18 84L18 124M18 84L-18 124M0 66V156").replace(
+                "path",
+                'path stroke="#885781"',
+              ) +
+              heart(0, 104, 1, light) +
+              oval(-21 * d, 129, 4, 4, gold) +
+              box(-30, 218, 15, 14, ink),
+          ),
+        ) +
+        box(16, 187, 128, 27, ebony) +
+        heart(80, 200, 0.7);
+      const vanity =
+        at(
+          88,
+          60,
+          1,
+          oval(0, 0, 54, 54, ink) +
+            oval(0, 0, 47, 47, pink) +
+            oval(0, 0, 41, 41, mirror) +
+            shine +
+            repeat(12, (i) =>
+              oval(
+                47 * Math.cos(i * 0.524),
+                47 * Math.sin(i * 0.524),
+                3,
+                3,
+                white,
+              ),
+            ),
+        ) +
+        bow(88, 13, 0.9) +
+        pair(
+          (d) =>
+            box(82 + d * 68, 114, 12, 69, ink) +
+            box(88 + d * 52 - 26, 119, 52, 28, ebony) +
+            heart(88 + d * 52, 133, 0.7) +
+            box(81 + d * 64, 92, 14, 17, pink) +
+            box(84 + d * 64, 85, 8, 8, gold),
+        ) +
+        box(4, 108, 168, 13, ink) +
+        lace(10, 119, 14, light);
+      const chair =
+        pair((d) => box(41 + d * 27, 94, 9, 35, ink)) +
+        box(8, 10, 74, 96, ink, 35) +
+        box(16, 17, 58, 79, pink, 28) +
+        heart(45, 53, 1.6, light) +
+        box(4, 81, 82, 24, ebony, 10) +
+        box(4, 78, 82, 17, light, 8) +
+        bow(45, 14, 0.86);
+      const plush =
+        oval(35, 66, 20, 22, white) +
+        pair((d) => oval(35 + d * 17, 81, 10, 8, white)) +
+        bunny(35, 44, 1.2) +
+        bow(35, 66, 0.55);
+      const rug =
+        oval(150, 51, 147, 47, ink) +
+        oval(150, 51, 134, 40, pink) +
+        oval(150, 51, 122, 34, light) +
+        repeat(9, (i) => heart(50 + i * 25, 52, 0.75, i % 2 ? pink : ink));
+      const candles = repeat(3, (i) =>
+        at(
+          11 + i * 18,
+          i === 1 ? 0 : 10,
+          1,
+          path("M0 2Q-14 21 0 20Q11 18 0 2Z", gold) +
+            box(-7, 20, 14, 26, light) +
+            box(-9, 44, 18, 6, ink),
+        ),
+      );
+      const shelf =
+        box(3, 61, 150, 10, ink) +
+        at(10, 2, 0.65, plush) +
+        repeat(4, (i) =>
+          box(
+            62 + i * 11,
+            24 + i * 3,
+            11,
+            37 - i * 3,
+            [pink, ebony, light, mirror][i],
+          ),
+        ) +
+        at(110, 21, 0.66, candles);
+      const bat =
+        path(
+          "M50 31Q15 2 2 19Q15 20 10 41Q27 32 29 52L50 43L71 52Q73 32 90 41Q85 20 98 19Q85 2 50 31Z",
+          ebony,
+        ) +
+        path("M30 27L29 4L43 17H57L71 4L70 27Q83 57 50 57Q17 57 30 27Z", ink) +
+        pair((d) => oval(50 + d * 10, 33, 3, 4, white)) +
+        heart(50, 44, 0.4);
+      const windowArt =
+        box(9, 5, 182, 205, ink, 88) +
+        box(18, 14, 164, 189, "#493868", 80) +
+        repeat(25, (i) =>
+          oval(46 + ((i * 37) % 110), 51 + ((i * 61) % 115), 1, 1, white),
+        ) +
+        path("M84 40A32 32 0 1 0 94 91Q51 85 84 40Z", gold) +
+        box(96, 7, 8, 196, ink) +
+        box(15, 102, 170, 7, ink) +
+        box(3, 197, 194, 12, ebony) +
+        pair(
+          (d) =>
+            `<g transform="translate(100 0) scale(${d} 1)">` +
+            path("M0 5Q16 82 75 110L59 184Q76 201 96 189V5Z", ebony) +
+            path("M24 10Q40 66 84 105L76 180M55 10L86 92").replace(
+              "path",
+              'path stroke="#976c94"',
+            ) +
+            bow(78, 110, 0.9) +
+            "</g>",
+        ) +
+        bow(100, 18, 1.3);
+      // Style presets. The last value chooses the skirt and jacket shape.
+      const looks = [
+        ["Cherry Riot", "#211a2a", "#ea304f", "punk"],
+        ["Sugar Hex", "#f7c896", "#ac5ea6", "tulle"],
+        ["Rose Knight", "#58283c", "#f95176", "armor"],
+        ["Velvet Hour", "#301829", "#b92550", "ball"],
+        ["Candy Static", "#483671", "#ff65a6", "stripe"],
+        ["Silver Moon", "#252033", "#adaac8", "lace"],
+      ];
+      const silver = "#d8cee2",
+        red = "#e92c50";
+      const fine = (art, color = ink, width = 1) =>
+        `<g stroke="${color}" stroke-width="${width}">${art}</g>`;
+      function rose(x, y, s) {
+        return at(
+          x,
+          y,
+          s,
+          oval(0, 0, 10, 9, red) +
+            fine(
+              path("M-9 -2Q0 7 5 -3Q-2 -8 -4 -2Q-2 3 1 -1M-5 7Q8 5 8 -4"),
+              "#771533",
+              1.8,
+            ),
+        );
+      }
+      // Each preset supplies starting choices that can be changed independently.
+      const cuts = ["Bob", "Waves", "Ponytail", "Waves", "Straight", "Bob"];
+      const tops = ["Biker", "Corset", "Blouse", "Corset", "Biker", "Blouse"];
+      const skirts = [
+        "Plaid",
+        "Ruffles",
+        "Trousers",
+        "Gown",
+        "Ruffles",
+        "Pencil",
+      ];
+      function doll() {
+        const {
+          hair,
+          dress,
+          ears,
+          bag,
+          look = 0,
+          skin = "#f6c5ad",
+          lip = "#ac1740",
+          cut = cuts[look],
+          top = tops[look],
+          bottom = skirts[look],
+          shoes = look === 3 ? "Heels" : "Knee boots",
+          chain = true,
+          flower = true,
+          hat = look === 3,
+          earrings = true,
+        } = state;
+        const leather = "#262132",
+          shadow = "#110e1a";
+        const both = (art) =>
+          pair(
+            (d) => `<g transform="translate(80 0) scale(${d} 1)">${art}</g>`,
+          );
+        const line = (d, c = silver, w = 1.5) => fine(path(d), c, w);
+        const back = {
+          Bob: path("M56 50L50 89L62 84L67 92L111 84L104 43Z", hair),
+          Waves: both(
+            path(
+              "M3 32Q34 25 30 68C24 91 55 89 43 117Q37 141 51 146Q28 158 14 134L0 84Z",
+              hair,
+            ) + line("M23 51C19 99 50 95 33 126", dress, 3),
+          ),
+          Straight: path("M53 48L43 176L60 163L59 178L117 168L106 48Z", hair),
+          Ponytail:
+            path(
+              "M85 43Q132 2 121 79Q114 124 144 133Q98 143 101 85L90 57Z",
+              hair,
+            ) + bow(104, 38, 0.64, dress),
+        }[cut];
+        const legs = both(
+          path(
+            "M0 167L32 174L24 244Q30 261 20 325H9L7 247Z",
+            bottom === "Trousers" ? leather : skin,
+          ) +
+            (bottom === "Trousers"
+              ? path("M7 249L23 241L31 329H3Z", leather) +
+                line("M16 255L20 320", "#594860")
+              : ""),
+        );
+        const height =
+          shoes === "Knee boots" ? 244 : shoes === "Ankle boots" ? 304 : 326;
+        const footwear = both(
+          path(`M6 ${height}H24L22 328L36 340V347H18L10 339V347H5Z`, shadow) +
+            line("M20 343H34", dress, 3) +
+            repeat(Math.floor((327 - height) / 10), (i) =>
+              line(
+                "M10 " + (height + i * 10 + 4) + "l10 5m-10 0l10 -5",
+                silver,
+                1,
+              ),
+            ),
+        );
+        const skirt = {
+          Plaid:
+            path("M55 155L105 155L127 215L35 221Z", dress) +
+            fine(
+              repeat(6, (i) =>
+                path("M" + (57 + i * 9) + " 160L" + (44 + i * 14) + " 215"),
+              ),
+              ink,
+              5,
+            ) +
+            line("M49 186L115 184M42 206L122 202", ink, 5) +
+            line("M47 190L116 188M41 211L124 207", white, 1),
+          Ruffles: repeat(3, (i) =>
+            at(
+              80,
+              210 - i * 21,
+              1 - i * 0.13,
+              lace(-48, 15, 9) +
+                path("M-31 -24H31L54 14Q0 24 -54 14Z", i % 2 ? leather : dress),
+            ),
+          ),
+          Pencil:
+            path(
+              "M56 154Q38 181 58 266H88L98 223V264H104Q118 183 104 154Z",
+              dress,
+            ) + line("M94 165L98 222"),
+          Trousers:
+            path("M55 150H105L112 191L80 187L48 191Z", leather) +
+            line("M80 160V179"),
+          Gown:
+            path(
+              "M56 151Q40 203 7 332Q46 347 80 304Q117 342 153 332Q124 238 104 151Z",
+              dress,
+            ) +
+            both(
+              path("M9 172Q20 279 60 323L12 304Z", leather) +
+                line("M17 210Q25 292 67 329", gold, 2),
+            ),
+        }[bottom];
+        const arms = both(
+          path(
+            "M23 94Q41 83 45 111L53 155L41 201L33 198L39 155L26 130Z",
+            top === "Blouse" ? white : leather,
+          ) +
+            path("M33 194L42 198L42 211L35 220L31 213Z", skin) +
+            box(32, 186, 13, 10, ink) +
+            oval(38, 191, 2, 2, gold),
+        );
+        const body =
+          path("M72 69V82L46 93L58 123L80 141L107 98L88 82V68Z", skin) +
+          box(70, 80, 20, 5, shadow) +
+          heart(80, 89, 0.42, dress) +
+          path("M48 107Q67 94 80 111Q94 94 112 107L103 154H57Z", dress) +
+          both(
+            path(
+              "M8 106L17 84L37 93L24 155H12Z",
+              top === "Blouse" ? white : leather,
+            ) +
+              (top === "Corset"
+                ? line("M15 101V147", gold)
+                : path(
+                    "M15 84L31 90L24 104L30 109L7 136Z",
+                    top === "Biker" ? "#51455d" : dress,
+                  )) +
+              oval(22, 113, 2, 2, gold),
+          ) +
+          repeat(4, (i) =>
+            line("M73 " + (115 + i * 8) + "l14 8m0 -8l-14 8", white, 1.2),
+          ) +
+          box(54, 149, 52, 12, ink) +
+          box(73, 149, 14, 12, gold) +
+          box(77, 153, 7, 4, ink) +
+          (chain
+            ? line("M79 160Q111 199 113 167M62 160Q95 212 113 167", silver, 2)
+            : "");
+        const face =
+          oval(80, 49, 26, 29, hair) +
+          path("M60 47L65 65L77 76Q80 78 84 75L97 64L101 42L75 29Z", skin) +
+          both(
+            fine(
+              path("M4 54Q10 49 17 52Q13 58 4 54Z", white) +
+                oval(10, 53, 2.6, 2.8, "#633441") +
+                oval(10, 52, 1, 1, white) +
+                path("M4 54Q9 48 16 50L20 47L17 53Q10 51 4 54Z", shadow),
+              ink,
+              0.6,
+            ) + line("M5 47L13 44L17 45", ink, 1.5),
+          ) +
+          line("M80 55L78 60L81 61", "#a36760", 0.9) +
+          fine(path("M74 65L79 64L81 65L86 64Q81 71 74 65Z", lip), lip, 0.7) +
+          path(
+            "M55 55Q50 17 80 21Q111 18 104 68L99 75L96 46L87 34Q82 44 65 48L73 39L61 51L59 73Z",
+            hair,
+          ) +
+          line("M56 49Q60 26 82 25L63 39", dress, 2.4) +
+          (earrings
+            ? both(
+                line("M21 61V80M17 71H25", gold, 2) + oval(21, 62, 2, 2, white),
+              )
+            : "") +
+          (flower ? rose(101, 43, 0.76) : "");
+        const headpiece = ears
+          ? both(oval(11, 17, 5, 16, ink) + oval(11, 17, 2, 12, dress))
+          : hat
+            ? box(75, 3, 24, 21, leather) +
+              box(75, 16, 24, 6, dress) +
+              box(65, 22, 45, 4, ink)
+            : "";
+        return fine(
+          back +
+            legs +
+            footwear +
+            skirt +
+            arms +
+            body +
+            face +
+            headpiece +
+            (bag
+              ? line("M50 95L118 192", gold, 3) + bunny(117, 205, 0.82)
+              : ""),
+          ink,
+          1.7,
+        );
+      }
+      const guitar =
+        box(36, 16, 14, 102, "#996373") +
+        path(
+          "M35 109Q15 86 15 113Q25 123 10 134Q-5 172 43 169Q88 173 76 139Q58 124 69 111Q71 92 52 109Z",
+          red,
+        ) +
+        path("M37 27L31 7L55 2L48 27Z", ebony) +
+        box(34, 115, 18, 28, white) +
+        box(32, 144, 22, 6, ink) +
+        fine(
+          repeat(3, (i) => path("M" + (40 + i * 3) + " 18V147")),
+          white,
+        ) +
+        repeat(4, (i) => oval(33 + (i % 2) * 19, 9 + i * 5, 2, 2, gold)) +
+        heart(62, 148, 0.53, ink);
+      const amp =
+        box(2, 4, 108, 76, ink, 8) +
+        box(8, 21, 96, 51, ebony) +
+        repeat(7, (i) => oval(14 + i * 13, 13, 3, 3, gold)) +
+        fine(
+          repeat(14, (i) => path("M" + (11 + i * 7) + " 23v46")),
+          "#756378",
+        ) +
+        at(30, 30, 0.52, bat);
+      const record =
+        oval(51, 51, 48, 48, ink) +
+        fine(
+          repeat(5, (i) => oval(51, 51, 24 + i * 5, 24 + i * 5, "none")),
+          "#64526b",
+        ) +
+        oval(51, 51, 20, 20, red) +
+        heart(51, 51, 1, white);
+      const poster =
+        box(2, 2, 100, 130, ink) +
+        box(7, 7, 90, 120, "#991d42") +
+        path("M10 71L94 13V52L10 114Z", pink) +
+        at(8, 30, 0.88, bat) +
+        `<text x="52" y="112" text-anchor="middle" font-family="serif" font-size="25" font-weight="bold" fill="${white}" stroke="none">RIOT</text>` +
+        pair((d) => at(52 + d * 39, 10, 1, box(-9, -4, 18, 8, gold)));
+      const lights = repeat(4, (i) =>
+        at(
+          i * 200,
+          0,
+          1,
+          path("M0 0Q100 111 200 0") +
+            repeat(9, (j) => {
+              const x = (j + 0.5) / 9;
+              return at(
+                200 * x,
+                222 * x * (1 - x),
+                1,
+                fine(oval(0, 5, 12, 12, "#ffad7144"), "none") +
+                  oval(0, 5, 4, 5, gold),
+              );
+            }),
+        ),
+      );
+      function svg(w, h, art) {
+        return `<svg viewBox="0 0 ${w} ${h}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${art}</svg>`;
+      }
+      // Name, width and height in room units, drawing, unlock cost
+      const items = [
+        ["Rose Canopy", 250, 220, bed],
+        ["Heart Armoire", 160, 235, wardrobe],
+        ["Doll Vanity", 176, 186, vanity],
+        ["Velvet Chair", 90, 132, chair],
+        ["Bunny Plush", 70, 92, plush],
+        ["Sweet Shelf", 156, 74, shelf],
+        ["Lace Rug", 300, 102, rug],
+        ["Moon Window", 200, 212, windowArt],
+        ["Bat Buddy", 100, 60, bat],
+        ["Rose Candles", 58, 62, candles, 55],
+        ["Noir Bunny", 70, 92, plush.replaceAll(white, ebony), 90],
+        [
+          "Cupid Mirror",
+          100,
+          100,
+          heart(50, 51, 4, ink) +
+            heart(50, 51, 3.4, mirror) +
+            at(50, 50, 1, shine) +
+            bow(50, 16, 0.96),
+          120,
+        ],
+        ["My avatar", 160, 350, null],
+        ["Cherry Axe", 86, 173, guitar],
+        ["Bat Amp", 110, 82, amp],
+        ["Vinyl", 102, 102, record],
+        ["Gig Poster", 104, 134, poster],
+      ];
+      items[0][3] +=
+        pair((d) => rose(125 + d * 72, 36, 1.17)) +
+        fine(path("M10 162Q65 205 125 162Q185 205 240 162"), gold, 1.6);
+      items[1][3] += pair((d) => rose(80 + d * 33, 104, 1.32));
+      items[2][3] += pair((d) => rose(88 + d * 44, 36, 1));
+      items[6][3] =
+        items[6][3].replaceAll(light, "#7e1c43") + at(125, 35, 0.5, bat);
+      function picture(id) {
+        const [, w, h, art] = items[id];
+        return svg(w, h, art || doll());
+      }
+      // Starting room. Each row contains an item number and its left and top positions.
+      const startingLayout = [
+        [6, 260, 410],
+        [7, 281, 31],
+        [5, 571, 76],
+        [8, 460, 73],
+        [1, 630, 169],
+        [0, 28, 186],
+        [2, 437, 223],
+        [4, 110, 265],
+        [3, 479, 316],
+        [15, 157, 70],
+        [16, 36, 41],
+        [14, 665, 377],
+        [13, 598, 297],
+        [12, 304, 148],
+      ];
+      let state = {
+        adult: true,
+        pieces: startingLayout.map(([id, x, y]) => ({ id, x, y })),
+        coins: 500,
+        owned: [],
+        wall: 5,
+        floor: 1,
+        look: 0,
+        hair: looks[0][1],
+        dress: looks[0][2],
+        ears: false,
+        bag: false,
+        track: 0,
+        volume: 35,
+      };
+      const find = (id) => document.getElementById(id);
+      const room = find("room");
+      find("lights").innerHTML = svg(800, 72, lights);
+      find("logo").innerHTML = svg(
+        70,
+        56,
+        at(0, 10, 0.7, bat) + bunny(35, 38, 1),
+      );
+      let selected = null,
+        tab = 0,
+        category = 0,
+        messageTimer;
+      function notify(message) {
+        clearTimeout(messageTimer);
+        find("toast").hidden = false;
+        find("toast").textContent = message;
+        messageTimer = setTimeout(() => (find("toast").hidden = true), 2200);
+      }
+      const wallpapers = [
+        ["Pink Hearts", "#ffbbd8", "#ffd3e6", heart(14, 17, 0.58, "#ff82b4")],
+        ["Bow Lace", "#e0beed", "#efd6fa", bow(14, 17, 0.48)],
+        ["Midnight", "#372339", "#482d49", heart(14, 17, 0.65, light)],
+        ["Berry Plaid", "#fa80ab", "#ffb5cc", box(0, 9, 54, 10, "#a3215a66")],
+        ["Noir Bows", "#291c32", "#35243d", bow(14, 17, 0.55), 80],
+        [
+          "Velvet Rose",
+          "#893153",
+          "#762547",
+          path(
+            "M14 0Q15 11 27 17Q14 24 14 34Q12 23 1 17Q13 12 14 0Z",
+            "#a84660",
+          ) + path("M14 7L20 17L14 27L8 17Z", "#651d43"),
+        ],
+      ];
+      const floors = [
+        ["Rosewood", "#ad6679"],
+        ["Espresso", "#51334a"],
+        ["Blush Oak", "#e59d99"],
+        ["Licorice", "#342c40"],
+      ];
+      function wallpaper(i) {
+        const [, a, b, motif] = wallpapers[i];
+        const tile = svg(54, 72, motif + at(26, 36, 1, motif))
+          .replace(
+            "<svg",
+            '<svg xmlns="http://www.w3.org/2000/svg" width="54" height="72"',
+          )
+          .replace('stroke-width="2.5"', 'stroke-width="0"');
+        return `url("data:image/svg+xml,${encodeURIComponent(tile)}"),linear-gradient(90deg,${a} 50%,${b} 50%)`;
+      }
+      function surfaces() {
+        find("wall").style.backgroundImage = wallpaper(state.wall);
+        find("floor").style.setProperty("--wood", floors[state.floor][1]);
+      }
+      function position(el, p) {
+        const [, w, h] = items[p.id];
+        p.x = Math.max(0, Math.min(800 - w, p.x));
+        p.y = Math.max(0, Math.min(530 - h, p.y));
+        el.style.left = p.x / 8 + "%";
+        el.style.top = p.y / 5.3 + "%";
+        el.style.width = w / 8 + "%";
+        el.style.height = h / 5.3 + "%";
+        el.style.transform = p.flip ? "scaleX(-1)" : "";
+      }
+      function drawRoom() {
+        surfaces();
+        room.querySelectorAll(".piece").forEach((el) => el.remove());
+        for (const p of state.pieces) {
+          const el = document.createElement("div");
+          el.className = "piece" + (selected === p ? " selected" : "");
+          el.title = items[p.id][0];
+          el.innerHTML = picture(p.id);
+          position(el, p);
+          room.append(el);
+          el.onpointerdown = (e) => {
+            e.preventDefault();
+            room.querySelector(".selected")?.classList.remove("selected");
+            selected = p;
+            el.classList.add("selected");
+            el.setPointerCapture(e.pointerId);
+            const startX = p.x,
+              startY = p.y;
+            el.onpointermove = (move) => {
+              if (!el.hasPointerCapture(move.pointerId)) return;
+              p.x =
+                startX + ((move.clientX - e.clientX) * 800) / room.clientWidth;
+              p.y =
+                startY + ((move.clientY - e.clientY) * 530) / room.clientHeight;
+              position(el, p);
+            };
+            el.onlostpointercapture = () => (el.onpointermove = null);
+          };
+        }
+      }
+      room.onpointerdown = (e) => {
+        if (!e.target.closest(".piece")) {
+          selected = null;
+          drawRoom();
+        }
+      };
+      function edit(action) {
+        if (!selected) return notify("Select an item first");
+        if (action === "flip") selected.flip = !selected.flip;
+        else {
+          state.pieces.splice(state.pieces.indexOf(selected), 1);
+          if (action === "front") state.pieces.push(selected);
+          else selected = null;
+        }
+        drawRoom();
+      }
+      function place(id) {
+        const [, w, h] = items[id];
+        if (id === 12 && state.pieces.some((p) => p.id === 12))
+          return notify("Your avatar is already home");
+        selected = { id, x: 400 - w / 2, y: id === 6 ? 410 : 340 - h / 2 };
+        if (id === 6) state.pieces.unshift(selected);
+        else state.pieces.push(selected);
+        drawRoom();
+        notify(items[id][0] + " added");
+      }
+      const saveKey = "dream-room-studio-v2";
+      function saveRoom() {
+        try {
+          localStorage.setItem(saveKey, JSON.stringify(state));
+          notify("Room saved on this browser");
+        } catch {
+          notify("Save failed. Check browser storage permissions.");
+        }
+      }
+      function loadRoom() {
+        try {
+          const saved = localStorage.getItem(saveKey);
+          if (!saved) return notify("No room saved here yet");
+          if (!confirm("Replace current changes with your saved room?")) return;
+          state = JSON.parse(saved);
+          if (!state.adult) {
+            for (const p of state.pieces)
+              if (p.id === 12) {
+                p.y -= 114;
+                p.x -= 12;
+              }
+            state.adult = true;
+          }
+          selected = null;
+          if (playing) playTrack(state.track);
+          drawRoom();
+          showTab(tab);
+          notify("Room loaded");
+        } catch {
+          notify("Could not load this save");
+        }
+      }
+      // Menu and inventory
+      const tabs = ["Decorate", "Shop", "Dress Up", "Music"];
+      const icons = ["sofa", "shopping-bag", "shirt", "music-2"];
+      function button(label, action, active = false, style = "") {
+        return `<button class="${style} ${active ? "active" : ""}" onclick="${action}">${label}</button>`;
+      }
+      function showTab(index) {
+        tab = index;
+        document.querySelector("nav").innerHTML = tabs
+          .map((name, i) =>
+            button(icon(icons[i]) + name, "showTab(" + i + ")", tab === i),
+          )
+          .join("");
+        find("balance").textContent = state.coins;
+        find("inside").innerHTML = [decorate, shop, dressUp, player][tab]();
+      }
+      function choose(type, id) {
+        state[type] = id;
+        surfaces();
+        showTab(0);
+      }
+      function sample(i) {
+        return (
+          '<div class="sample" style="background-image:' +
+          wallpaper(i).replaceAll('"', "&quot;") +
+          '"></div>'
+        );
+      }
+      function decorate() {
+        const filters = ["Furniture", "Wallpaper", "Flooring"]
+          .map((name, i) =>
+            button(name, "category=" + i + ";showTab(0)", category === i),
+          )
+          .join("");
+        let cards = "";
+        if (category === 0)
+          items.forEach(([name, , , , price], i) => {
+            if (!price || state.owned.includes(i))
+              cards += button(
+                picture(i) + name,
+                "place(" + i + ")",
+                false,
+                "card",
+              );
+          });
+        if (category === 1)
+          wallpapers.forEach(([name, , , , price], i) => {
+            if (!price || state.owned.includes("wall"))
+              cards += button(
+                sample(i) + name,
+                `choose('wall',${i})`,
+                state.wall === i,
+                "card",
+              );
+          });
+        if (category === 2)
+          floors.forEach(
+            ([name, color], i) =>
+              (cards += button(
+                `<div class="sample" style="background:repeating-linear-gradient(transparent 0 14px,#31082c66 15px 17px),${color}"></div>` +
+                  name,
+                `choose('floor',${i})`,
+                state.floor === i,
+                "card",
+              )),
+          );
+        return (
+          '<h2>My collection</h2><div class="row filters">' +
+          filters +
+          '</div><div class="grid">' +
+          cards +
+          "</div>"
+        );
+      }
+      function shop() {
+        let cards = "";
+        function offer(id, name, art, cost) {
+          const owned = state.owned.includes(id);
+          cards += button(
+            art +
+              name +
+              (owned
+                ? "Added ✓"
+                : '<span class="price"><b>★</b>' + cost + "</span>"),
+            `buy('${id}')`,
+            owned,
+            "card",
+          );
+        }
+        items.forEach(([name, , , , price], i) => {
+          if (price) offer(i, name, picture(i), price);
+        });
+        offer("wall", "Noir Bows", sample(4), wallpapers[4][4]);
+        return (
+          '<h2>Moon Boutique</h2><p>Buy once, decorate as often as you like. Save to keep your finds.</p><div class="grid">' +
+          cards +
+          "</div>"
+        );
+      }
+      function buy(key) {
+        const id = key === "wall" ? key : Number(key);
+        if (state.owned.includes(id))
+          return notify("Already in your collection");
+        const cost = id === "wall" ? wallpapers[4][4] : items[id][4];
+        if (state.coins < cost) return notify("You need more coins");
+        state.coins -= cost;
+        state.owned.push(id);
+        if (id === "wall") {
+          state.wall = 4;
+          surfaces();
+          notify("Noir Bows applied");
+        } else place(id);
+        showTab(1);
+      }
+      // Edit these options to add more hair and dress colors.
+      let group = 0;
+      function changeLook(i) {
+        const [, hair, dress] = looks[i];
+        Object.assign(state, {
+          look: i,
+          hair,
+          dress,
+          cut: cuts[i],
+          top: tops[i],
+          bottom: skirts[i],
+          shoes: i === 3 ? "Heels" : "Knee boots",
+          hat: i === 3,
+          bag: false,
+          ears: false,
+        });
+        wear("look", i);
+      }
+      function dressUp() {
+        const i = state.look ?? 0;
+        function choices(label, key, values, current) {
+          const options = Array.isArray(values)
+            ? values.map((v) => [v, v])
+            : Object.entries(values);
+          return (
+            "<strong>" +
+            label +
+            '</strong><div class="row">' +
+            options
+              .map(([name, v]) =>
+                button(
+                  (v.startsWith("#")
+                    ? '<i style="background:' + v + '"></i>'
+                    : "") + name,
+                  `wear('${key}','${v}')`,
+                  (state[key] ?? current) === v,
+                ),
+              )
+              .join("") +
+            "</div>"
+          );
+        }
+        const groups = [
+          '<div class="row presets">' +
+            looks
+              .map(([name], j) =>
+                button(name, "changeLook(" + j + ")", j === i),
+              )
+              .join("") +
+            "</div>",
+          choices(
+            "Skin",
+            "skin",
+            {
+              Pearl: "#ffe1d4",
+              Peach: "#f6c5ad",
+              Golden: "#d99868",
+              Bronze: "#b97854",
+              Umber: "#844936",
+              Deep: "#573432",
+            },
+            "#f6c5ad",
+          ) +
+            choices(
+              "Lipstick",
+              "lip",
+              {
+                Cherry: "#ac1740",
+                Plum: "#612048",
+                Black: ink,
+                Coral: "#e76861",
+              },
+              "#ac1740",
+            ),
+          choices(
+            "Cut",
+            "cut",
+            ["Bob", "Waves", "Straight", "Ponytail"],
+            cuts[i],
+          ) +
+            choices("Hair color", "hair", {
+              Noir: "#211a2a",
+              Wine: "#58283c",
+              Cocoa: "#723f43",
+              Silver: silver,
+              Honey: "#f7c896",
+              Violet: "#483671",
+              Rose: "#d85385",
+            }),
+          choices("Top", "top", ["Biker", "Blouse", "Corset"], tops[i]) +
+            choices(
+              "Bottom",
+              "bottom",
+              ["Plaid", "Pencil", "Ruffles", "Trousers", "Gown"],
+              skirts[i],
+            ) +
+            choices("Outfit color", "dress", {
+              Ruby: "#ea304f",
+              Lilac: "#b987ea",
+              Onyx: ebony,
+              Blush: light,
+              Teal: "#278589",
+              Pearl: white,
+            }),
+          choices(
+            "Footwear",
+            "shoes",
+            ["Heels", "Ankle boots", "Knee boots"],
+            "Knee boots",
+          ) +
+            'Accessories<div class="row">' +
+            Object.entries({
+              chain: "Chains",
+              earrings: "Earrings",
+              flower: "Rose",
+              hat: "Top hat",
+              ears: "Bunny ears",
+              bag: "Bunny bag",
+            })
+              .map(([k, v]) => {
+                const on =
+                  state[k] ??
+                  (k === "hat"
+                    ? i === 3
+                    : ["chain", "earrings", "flower"].includes(k));
+                return button(v, `wear('${k}',${!on})`, on);
+              })
+              .join("") +
+            "</div>",
+        ];
+        return (
+          '<h2>Style studio</h2><div id="portrait">' +
+          picture(12) +
+          '</div><div class="row filters">' +
+          ["Looks", "Face", "Hair", "Outfit", "Extras"]
+            .map((name, j) =>
+              button(name, "group=" + j + ";showTab(2)", j === group),
+            )
+            .join("") +
+          "</div>" +
+          groups[group]
+        );
+      }
+      function wear(type, value) {
+        if (type === "ears" && value) state.hat = false;
+        if (type === "hat" && value) state.ears = false;
+        state[type] = value;
+        const scroll = find("inside").scrollTop;
+        if (!state.pieces.some((p) => p.id === 12)) place(12);
+        drawRoom();
+        showTab(2);
+        find("inside").scrollTop = scroll;
+      }
+      // Each song has a title, instrument, tempo, melody and bass notes.
+      // MIDI note 60 is middle C. A zero is a rest.
+      const songs = [
+        [
+          "Moonlit Carousel",
+          "Music box",
+          92,
+          [
+            76, 79, 83, 84, 0, 83, 79, 76, 74, 77, 81, 83, 0, 81, 77, 74, 72,
+            76, 79, 81, 84, 0, 83, 79, 76, 74, 71, 74, 76, 0, 0, 0,
+          ],
+          [45, 41, 43, 40],
+        ],
+        [
+          "Velvet Rain",
+          "Soft piano",
+          70,
+          [
+            72, 0, 67, 70, 74, 0, 0, 67, 65, 0, 69, 72, 76, 74, 0, 0, 72, 0, 67,
+            70, 74, 0, 77, 0, 76, 0, 72, 0, 69, 0, 0, 0,
+          ],
+          [48, 41, 43, 45],
+        ],
+        [
+          "Sugar Rush",
+          "Chiptune",
+          138,
+          [
+            72, 76, 79, 0, 84, 79, 76, 79, 74, 77, 81, 0, 84, 81, 77, 74, 76,
+            79, 83, 0, 86, 83, 79, 76, 81, 0, 79, 0, 76, 74, 72, 0,
+          ],
+          [48, 50, 52, 53],
+        ],
+        [
+          "Thorn Waltz",
+          "Glass bells",
+          108,
+          [
+            69, 72, 76, 81, 0, 76, 65, 69, 72, 77, 0, 72, 67, 71, 74, 79, 0, 74,
+            68, 71, 76, 80, 0, 71,
+          ],
+          [45, 41, 43, 40],
+        ],
+      ];
+      let audio,
+        master,
+        timer,
+        playing = false,
+        step = 0;
+      function note(midi, duration, level, wave) {
+        const tone = audio.createOscillator(),
+          gain = audio.createGain(),
+          now = audio.currentTime;
+        tone.type = wave;
+        tone.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(level, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        tone.connect(gain).connect(master);
+        tone.start();
+        tone.stop(now + duration);
+      }
+      function tick() {
+        const [, , tempo, melody, bass] = songs[state.track];
+        const beat = 30 / tempo,
+          bar = melody.length / 4,
+          pitch = melody[step];
+        if (step % bar === 0)
+          note(bass[step / bar], beat * bar, 0.28, "triangle");
+        if (step % 2 === 0)
+          note(
+            bass[Math.floor(step / bar)] + (step % bar === 2 ? 19 : 12),
+            beat * 3,
+            0.12,
+            "sine",
+          );
+        if (pitch) {
+          note(
+            pitch,
+            beat * 4,
+            state.track === 2 ? 0.09 : 0.32,
+            ["sine", "triangle", "square", "sine"][state.track],
+          );
+          if (state.track === 0 || state.track === 3)
+            note(pitch + 12, beat * 2, 0.09, "sine");
+        }
+        step = (step + 1) % melody.length;
+        timer = setTimeout(tick, beat * 1000);
+      }
+      function volume(value) {
+        state.volume = Number(value);
+        if (master) master.gain.value = state.volume / 100;
+      }
+      function playTrack(index, resume = false) {
+        if (!audio) audio = new AudioContext();
+        audio.resume();
+        clearTimeout(timer);
+        master?.disconnect();
+        master = audio.createGain();
+        master.connect(audio.destination);
+        volume(state.volume);
+        state.track = (index + songs.length) % songs.length;
+        if (!resume) step = 0;
+        playing = true;
+        tick();
+        showTab(tab);
+      }
+      function toggleMusic() {
+        if (!playing) return playTrack(state.track, true);
+        playing = false;
+        clearTimeout(timer);
+        master.disconnect();
+        showTab(3);
+      }
+      function player() {
+        const list = songs
+          .map(([title, sound], i) =>
+            button(
+              icon(i === state.track && playing ? "audio-lines" : "music") +
+                title +
+                " · " +
+                sound,
+              "playTrack(" + i + ")",
+              state.track === i,
+              "track",
+            ),
+          )
+          .join("");
+        return (
+          "<h2>Midnight Radio</h2>" +
+          list +
+          '<div class="row">' +
+          button(icon("skip-back"), "playTrack(state.track-1)") +
+          button(playing ? "Pause" : "Play", "toggleMusic()", true) +
+          button(icon("skip-forward"), "playTrack(state.track+1)") +
+          button(
+            "Shuffle",
+            "playTrack(state.track+1+Math.floor(Math.random()*3))",
+          ) +
+          '</div><label class="row">Volume <input type="range" value="' +
+          state.volume +
+          '" oninput="volume(this.value)"></label><p>Each song loops until you pause or pick another.</p>'
+        );
+      }
+      drawRoom();
+      showTab(0);
+
+      function icon(name) {
+        return {
+          sofa: '<svg class="icon" aria-label="sofa" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M4 18v2"/><path d="M20 18v2"/><path d="M12 4v9"/></svg>',
+          "shopping-bag":
+            '<svg class="icon" aria-label="shopping-bag" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>',
+          shirt:
+            '<svg class="icon" aria-label="shirt" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></svg>',
+          "music-2":
+            '<svg class="icon" aria-label="eighth-notes" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/></svg>',
+          "audio-lines":
+            '<svg class="icon" aria-label="audio-lines" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>',
+          music:
+            '<svg class="icon" aria-label="eighth-notes" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/></svg>',
+          "skip-back":
+            '<svg class="icon" aria-label="skip-back" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/><path d="M3 20V4"/></svg>',
+          "skip-forward":
+            '<svg class="icon" aria-label="skip-forward" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/></svg>',
+        }[name];
+      }
+    </script>
+  </body>
+</html>
+<!--ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
