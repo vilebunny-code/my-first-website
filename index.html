@@ -113,7 +113,11 @@ h2, h3 {
 
 .furniture {
   position: absolute;
-  font-size: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  line-height: 1;
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -399,11 +403,27 @@ function showPanel(id, button) {
 
 // FURNITURE
 
+
 function addItem(emoji, x = "40%", y = "40%") {
+
+  const sizes = {
+    "🛏️": [120, 85],
+    "🪞": [65, 90],
+    "🪑": [65, 75],
+    "🧸": [75, 75],
+    "🕯️": [40, 55],
+    "🦇": [65, 50]
+  };
+
+  const [width, height] = sizes[emoji] || [65, 65];
+
   const item = document.createElement("div");
 
   item.className = "furniture";
   item.textContent = emoji;
+
+  item.style.width = width + "px";
+  item.style.height = height + "px";
   item.style.left = x;
   item.style.top = y;
 
@@ -442,6 +462,7 @@ function addItem(emoji, x = "40%", y = "40%") {
 
   room.appendChild(item);
 }
+
 
 function deleteSelected() {
   if (selectedItem) {
